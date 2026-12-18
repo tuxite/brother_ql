@@ -68,8 +68,11 @@ class Label(object):
         """
         Method to determine if certain label can be printed by the specified printer model.
         """
-        if self.restricted_to_models and model not in self.restricted_to_models: return False
-        else: return True
+        if self.restricted_to_models:
+            return model in self.restricted_to_models
+        # Unrestricted labels are QL / P-touch labels (300 dpi). The TD series
+        # (203 dpi) can only print the labels that are explicitly made for it.
+        return not model.startswith('TD-')
 
     @property
     def name(self): # type: str
