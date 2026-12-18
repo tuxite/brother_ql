@@ -45,9 +45,9 @@ class Label(object):
     tape_size = attrib(type=Tuple[int, int])
     #: The type of label
     form_factor = attrib(type=FormFactor)
-    #: The total area (width, length) of the label in dots (@300dpi).
+    #: The total area (width, length) of the label in dots (@300dpi; @203dpi for TD-2120N labels).
     dots_total = attrib(type=Tuple[int, int])
-    #: The printable area (width, length) of the label in dots (@300dpi).
+    #: The printable area (width, length) of the label in dots (@300dpi; @203dpi for TD-2120N labels).
     dots_printable = attrib(type=Tuple[int, int])
     #: The required offset from the right side of the label in dots to obtain a centered printout.
     offset_r = attrib(type=int)
@@ -59,6 +59,10 @@ class Label(object):
     restricted_to_models = attrib(type=List[str], factory=list)
     #: Some labels allow printing in red, most don't.
     color = attrib(type=Color, default=Color.BLACK_WHITE)
+    #: The 127 bytes of 'additional media information' (ESC i U w 01) sent to
+    #: models supporting it (TD series), as produced by the "Save Paper Size
+    #: Commands" function of the Windows driver's Paper Size Setup.
+    media_info = attrib(type=bytes, default=None)
 
     def works_with_model(self, model): # type: bool
         """
@@ -108,6 +112,9 @@ ALL_LABELS = (
   Label("d24",    ( 24,  24), FormFactor.ROUND_DIE_CUT, ( 284,  284), ( 236,  236),  42 ),
   Label("d58",    ( 58,  58), FormFactor.ROUND_DIE_CUT, ( 688,  688), ( 618,  618),  51 ),
   Label("pt24",   ( 24,   0), FormFactor.PTOUCH_ENDLESS,( 128,    0), ( 128,    0),   0, feed_margin=14),
+  # TD-2120N labels (203 dpi). Dimensions from the TD-2000 series raster command reference.
+  Label("51x26",  ( 51,  26), FormFactor.DIE_CUT,       ( 406,  205), ( 382,  157),  33, restricted_to_models=['TD-2120N'],
+        media_info=bytes.fromhex('3f04331a003721007e019d00000000000000000000a60100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000035316d6d20782032366d6d0000000000322e3022207820312e302200000000000000e5000000180000000000011800000000')),
 )
 
 class LabelsManager(ElementsManager):

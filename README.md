@@ -17,6 +17,11 @@ The following printers are claimed to be supported (✓ means verified by the au
   QL-720NW (✓), QL-800 (✓), QL-810W (✓), QL-820NWB (✓), QL-1050 (✓), QL-1060N (✓), QL-1100 (✓),
   QL-1110NWB, and QL-1115NWB.
 
+Experimental support for the TD-2120N (✓, 203 dpi, network) with 51x26 mm die-cut labels (`-l 51x26`).
+The TD series needs the media information of each label (`ESC i U`, 127 bytes) as produced by the
+"Save Paper Size Commands" function of the Windows driver: see `media_info` in `brother_ql/labels.py`
+to add more label sizes.
+
 The new QL-800 series can print labels with two colors (black and red) on DK-22251 labels.
 
 Note: If your printer has an 'Editor Lite' mode, you need to disable it if you want to print via USB.
@@ -70,7 +75,7 @@ The main user interface of this package is the command line tool `brother_ql`.
     
     Options:
       -b, --backend [pyusb|network|linux_kernel]
-      -m, --model [QL-500|QL-550|QL-560|QL-570|QL-580N|QL-650TD|QL-700|QL-710W|QL-720NW|QL-800|QL-810W|QL-820NWB|QL-1050|QL-1060N|QL-1100|QL-1110NWB|QL-1115NWB]
+      -m, --model [QL-500|QL-550|QL-560|QL-570|QL-580N|QL-650TD|QL-700|QL-710W|QL-720NW|QL-800|QL-810W|QL-820NWB|QL-1050|QL-1060N|QL-1100|QL-1110NWB|QL-1115NWB|PT-P750W|PT-P900W|TD-2120N]
       -p, --printer PRINTER_IDENTIFIER
                                       The identifier for the printer. This could
                                       be a string like tcp://192.168.1.21:9100 for

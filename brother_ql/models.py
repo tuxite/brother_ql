@@ -37,6 +37,12 @@ class Model(object):
     two_color = attrib(type=bool, default=False)
     #: Number of NULL bytes needed for the invalidate command.
     num_invalidate_bytes = attrib(type=int, default=200)
+    #: Support for the 'additional media information' opcode (ESC i U w),
+    #: used by the TD series to describe the loaded media.
+    media_info = attrib(type=bool, default=False)
+    #: Model expects the 'various mode settings' opcode (ESC i M) on every page,
+    #: even though it has no cutter (TD series: rotation / peeler flags).
+    various_mode = attrib(type=bool, default=False)
 
     @property
     def name(self):
@@ -62,6 +68,7 @@ ALL_MODELS = [
   Model('QL-1115NWB',(301, 35434), number_bytes_per_row=162, additional_offset_r=44),
   Model('PT-P750W',  (31, 14172), number_bytes_per_row=16),
   Model('PT-P900W',  (57, 28346), number_bytes_per_row=70),
+  Model('TD-2120N',  (96, 7992), min_max_feed=(24, 1015), number_bytes_per_row=56, cutting=False, expanded_mode=False, media_info=True, various_mode=True),
 ]
 
 class ModelsManager(ElementsManager):

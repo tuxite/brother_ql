@@ -157,6 +157,8 @@ def convert(qlr, images, label,  **kwargs):
             else:
                 im = im.point(lambda x: 0 if x < threshold else 255, mode="1")
 
+        if model_obj.media_info and label_specs.media_info is not None:
+            qlr.add_media_info(label_specs.media_info)
         qlr.add_status_information()
         tape_size = label_specs.tape_size
         if label_specs.form_factor in (FormFactor.DIE_CUT, FormFactor.ROUND_DIE_CUT):
@@ -173,6 +175,8 @@ def convert(qlr, images, label,  **kwargs):
             qlr.mlength = 0
         qlr.pquality = int(hq)
         qlr.add_media_and_quality(im.size[1])
+        if model_obj.various_mode:
+            qlr.add_various_mode(0)
         try:
             if cut:
                 qlr.add_autocut(True)
@@ -188,7 +192,10 @@ def convert(qlr, images, label,  **kwargs):
             pass
         qlr.add_margins(label_specs.feed_margin)
         try:
-            if compress: qlr.add_compression(True)
+            # Always state the compression mode explicitly: some printers keep the
+            # last mode they received (e.g. from the Windows driver) otherwise.
+            if compress or model_obj.compression:
+                qlr.add_compression(bool(compress))
         except BrotherQLUnsupportedCmd:
             pass
         if red:

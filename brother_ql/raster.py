@@ -159,6 +159,32 @@ class BrotherQLRaster(object):
         self.data += b'\x00'
         # INFO:  media/quality (1B 69 7A) --> found! (payload: 8E 0A 3E 00 D2 00 00 00 00 00)
 
+    def add_media_info(self, info):
+        """
+        Additional media information (ESC i U w 01 + 127 bytes), TD series only.
+
+        :param bytes info: The 127 bytes describing the media, as produced by the
+            "Save Paper Size Commands" function of the Windows driver.
+        """
+        if not self.model_obj.media_info:
+            self._unsupported("Trying to send media information to a printer that doesn't support it")
+            return
+        if len(info) != 127:
+            raise BrotherQLRasterError('Media information must be 127 bytes long, got {}'.format(len(info)))
+        self.data += b'\x1B\x69\x55\x77\x01' # ESC i U w 01
+        self.data += bytes(info)
+
+    def add_various_mode(self, flags=0):
+        """
+        Various mode settings (ESC i M) for printers without cutter (TD series):
+        bit 3 rotates the printout by 180 degrees, bit 4 enables the peeler.
+        """
+        if not self.model_obj.various_mode:
+            self._unsupported("Trying to set the various mode settings on a printer that doesn't support it")
+            return
+        self.data += b'\x1B\x69\x4D' # ESC i M
+        self.data += bytes([flags & 0xFF])
+
     def add_autocut(self, autocut = False):
         if not self.model_obj.cutting:
             self._unsupported("Trying to call add_autocut with a printer that doesn't support it")
@@ -242,7 +268,9 @@ class BrotherQLRaster(object):
             for i, frame in enumerate(frames):
                 row = frame[start:start+row_len]
                 if self._compression:
-                    row = packbits.encode(row)
+                    packed = packbits.encode(row)
+                    # If compression doesn't help, send the row as a single literal run.
+                    row = packed if len(packed) <= len(row) else bytes([len(row) - 1]) + row
                 translen = len(row) # number of bytes to be transmitted
                 if self.model.startswith('PT'):
                     file_str.write(b'\x47')

@@ -67,6 +67,8 @@ RESP_MEDIA_TYPES = {
   0x00: 'No media',
   0x0A: 'Continuous length tape',
   0x0B: 'Die-cut labels',
+  0x4A: 'Continuous length tape', # TD series
+  0x4B: 'Die-cut labels',         # TD series
 }
 
 RESP_STATUS_TYPES = {
